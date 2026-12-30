@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Menyalin header Authorization ke HTTP_AUTHORIZATION untuk PHP
+RewriteRule ^.*$ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Redirect semua URL yang bukan file atau folder ke index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
