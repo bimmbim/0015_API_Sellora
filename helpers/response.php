@@ -25,13 +25,26 @@ function json_error(string $message, int $code = 400): void
 
 function request_body(): array
 {
-    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-    if (stripos($contentType, 'application/json') !== false) {
-        $raw = file_get_contents('php://input');
+    // Try to parse raw body from php://input (works for all request methods)
+    $raw = @file_get_contents('php://input');
+    
+    // If raw body is not empty, try to parse it
+    if (!empty($raw)) {
+        // Try JSON first
         $data = json_decode($raw, true);
-        return is_array($data) ? $data : [];
+        if (is_array($data)) return $data;
+        
+        // Try form-encoded (application/x-www-form-urlencoded)
+        $result = [];
+        parse_str($raw, $result);
+        if (!empty($result)) return $result;
     }
-    return $_POST;
+    
+    // Fallback: try $_POST (some clients send data this way)
+    if (!empty($_POST)) return $_POST;
+    
+    // Last resort: empty array
+    return [];
 }
 
 function input(array $body, string $key, $default = null)

@@ -1,9 +1,10 @@
 <?php
 
-defined('DB_HOST') || define('DB_HOST', '127.0.0.1');
-defined('DB_NAME') || define('DB_NAME', 'sellora');
-defined('DB_USER') || define('DB_USER', 'root');
-defined('DB_PASS') || define('DB_PASS', '');
+$local = file_exists(__DIR__ . '/local.php') ? require __DIR__ . '/local.php' : [];
+defined('DB_HOST') || define('DB_HOST', $local['db_host'] ?? '127.0.0.1');
+defined('DB_NAME') || define('DB_NAME', $local['db_name'] ?? 'sellora');
+defined('DB_USER') || define('DB_USER', $local['db_user'] ?? 'root');
+defined('DB_PASS') || define('DB_PASS', $local['db_pass'] ?? '');
 
 try {
     $pdo = new PDO(
